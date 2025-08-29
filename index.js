@@ -15,9 +15,11 @@ app.use(cookieParser());
 
 // Firebase admin SetUp
 
-var admin = require("firebase-admin");
+const admin = require("firebase-admin");
 
-var serviceAccount = require("./firebase-admin-setup.json");
+
+const decoded = Buffer.from(process.env.FIREBASE_SERVICE_KEY, "base64").toString('utf8');
+const serviceAccount = JSON.parse(decoded);
 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount)
@@ -79,7 +81,7 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
-    await client.connect();
+    // await client.connect();
     const jobCollections = client.db("careerCodeDB").collection("jobs");
     const applicationCollections = client
       .db("careerCodeDB")
@@ -212,10 +214,10 @@ async function run() {
       res.send(result)
     })
 
-    await client.db("admin").command({ ping: 1 });
-    console.log(
-      "Pinged your deployment. You successfully connected to MongoDB!"
-    );
+    // await client.db("admin").command({ ping: 1 });
+    // console.log(
+    //   "Pinged your deployment. You successfully connected to MongoDB!"
+    // );
   } finally {
     // await client.close();
   }
@@ -223,5 +225,7 @@ async function run() {
 run().catch(console.dir);
 
 app.listen(port, () => {
-  console.log("This Prot Running is", port);
+  console.log(`Recipe Book Server Running Port is ${port}`);
 });
+
+
